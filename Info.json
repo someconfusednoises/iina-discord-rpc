@@ -1,0 +1,43 @@
+{
+  "name": "Discord Rich Presence",
+  "identifier": "io.github.someconfusednoises.discord-rpc",
+  "version": "1.0.0",
+  "ghVersion": 1,
+  "ghRepo": "someconfusednoises/iina-discord-rpc",
+  "description": "Discord Rich Presence for IINA with smart title cleaning, presets, privacy mode, and multi-language support.",
+  "author": {
+    "name": "someconfusednoises",
+    "url": "https://github.com/someconfusednoises"
+  },
+  "entry": "index.js",
+  "preferencesPage": "preferences.html",
+  "sidebarTab": {
+    "name": "Discord"
+  },
+  "permissions": [
+    "file-system",
+    "show-osd"
+  ],
+  "preferenceDefaults": {
+    "language": "auto",
+    "activityType": "auto",
+    "statusDisplayType": "0",
+    "preset": "clean",
+    "detailsTemplate": "{clean_title} - {se}",
+    "stateTemplate": "{chapter} {track_badges}",
+    "largeTextTemplate": "IINA {codec} {audio} {bitrate}",
+    "smallTextTemplate": "{status}",
+    "playingText": "",
+    "pausedText": "",
+    "idleText": "",
+    "timestampMode": "remaining",
+    "pauseHideMinutes": "0",
+    "blacklist": "",
+    "autoStart": true,
+    "showWhenPaused": true,
+    "hideFilenameExtension": true,
+    "cleanTitleEnabled": true,
+    "privacyMode": false,
+    "lastMediaSnapshot": ""
+  }
+}

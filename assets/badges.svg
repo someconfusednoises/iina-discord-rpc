@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="464" height="28" viewBox="0 0 464 28">
+  <defs>
+    <style>
+      .t {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+        font-size: 11.5px;
+        font-weight: 500;
+        fill: #e6edf3;
+      }
+      .m {
+        fill: #8b949e;
+        font-weight: 400;
+      }
+    </style>
+  </defs>
+
+  <!-- Pill 1: v1.0.0 (Tag icon) -->
+  <g transform="translate(0, 1)">
+    <rect x="0.5" y="0.5" width="74" height="25" rx="12.5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <g transform="translate(10, 7.5)" fill="none" stroke="#818cf8" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 5.6V1.8A.8.8 0 0 1 1.8 1h3.8l4.9 4.9a1 1 0 0 1 0 1.4L7.3 10.5a1 1 0 0 1-1.4 0L1 5.6Z"/>
+      <circle cx="3.8" cy="3.8" r="0.8" fill="#818cf8" stroke="none"/>
+    </g>
+    <text x="27" y="17" class="t">v1.0.0</text>
+  </g>
+
+  <!-- Pill 2: IINA 1.4+ (Micro IINA mark: pill + play triangle) -->
+  <g transform="translate(82, 1)">
+    <rect x="0.5" y="0.5" width="88" height="25" rx="12.5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <rect x="11" y="9.5" width="2.2" height="7" rx="1.1" fill="#818cf8"/>
+    <polygon points="15,9 21.5,13 15,17" fill="#22d3ee"/>
+    <text x="27" y="17" class="t"><tspan class="m">IINA </tspan>1.4+</text>
+  </g>
+
+  <!-- Pill 3: macOS arm64 · x86_64 (CPU chip icon with pins) -->
+  <g transform="translate(178, 1)">
+    <rect x="0.5" y="0.5" width="168" height="25" rx="12.5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <g transform="translate(10, 7)" fill="none" stroke="#a5b4fc" stroke-width="1.2" stroke-linecap="round">
+      <rect x="2.5" y="2.5" width="7" height="7" rx="1.5"/>
+      <rect x="4.8" y="4.8" width="2.4" height="2.4" rx="0.4" fill="#a5b4fc" stroke="none"/>
+      <path d="M4.5 1v1.3M7.5 1v1.3M4.5 9.7V11M7.5 9.7V11M1 4.5h1.3M1 7.5h1.3M9.7 4.5H11M9.7 7.5H11"/>
+    </g>
+    <text x="27" y="17" class="t"><tspan class="m">macOS </tspan>arm64 · x86_64</text>
+  </g>
+
+  <!-- Pill 4: Offline IPC (Shield-lock icon) -->
+  <g transform="translate(354, 1)">
+    <rect x="0.5" y="0.5" width="108" height="25" rx="12.5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <g transform="translate(10, 7)" fill="none" stroke="#34d399" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 1L10.5 2.8v3.1c0 2.7-1.9 4.7-4.5 5.6-2.6-.9-4.5-2.9-4.5-5.6V2.8L6 1Z"/>
+      <path d="M4.1 6.1l1.3 1.3 2.6-2.6"/>
+    </g>
+    <text x="27" y="17" class="t">Offline <tspan class="m">IPC</tspan></text>
+  </g>
+</svg>

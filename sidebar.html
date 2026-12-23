@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.92);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      padding: 14px 14px 22px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .lang-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.09);
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .status-pill.connected { color: #86efac; background: rgba(34, 197, 94, 0.16); }
+    .status-pill.connected .status-dot { background: #22c55e; }
+    .status-pill.waiting { color: #fcd34d; background: rgba(245, 158, 11, 0.16); }
+    .status-pill.waiting .status-dot { background: #f59e0b; }
+
+    /* Live Discord Preview */
+    .preview {
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: rgba(20, 21, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 12px;
+    }
+    .preview-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .art-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+    .art-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+    }
+    .art-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1e1f22;
+      border: 2px solid #141416;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .art-badge svg {
+      width: 9px;
+      height: 9px;
+    }
+    .art-badge svg[hidden] { display: none; }
+    .preview-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .preview-verb {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .preview-details {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      word-break: break-word;
+    }
+    .preview-state {
+      margin-top: 2px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+    .preview.empty .preview-details {
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.68);
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-row[hidden] { display: flex; visibility: hidden; opacity: 0; }
+    .progress-track {
+      flex: 1;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Primary Action Bar */
+    .actions {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .btn-primary {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn-primary:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-primary:active { background: rgba(255, 255, 255, 0.09); }
+    .btn-privacy {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .btn-privacy:hover { background: rgba(255, 255, 255, 0.13); }
+    .btn-privacy.on {
+      background: rgba(88, 101, 242, 0.3);
+      border-color: rgba(154, 164, 255, 0.65);
+      color: #e0e4ff;
+    }
+    .btn-privacy svg { width: 13px; height: 13px; }
+
+    /* 1-Click Style Presets */
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.54);
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .preset-pill {
+      appearance: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .preset-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+    .preset-pill.active {
+      background: #5865f2;
+      border-color: #6c78ff;
+      color: #fff;
+    }
+
+    /* Custom Template Box (only visible when preset === custom) */
+    .custom-box {
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 12px;
+    }
+    .custom-box[hidden] { display: none; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 9px;
+    }
+    .chip {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.07);
+      color: #b7bfff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .chip:hover {
+      background: rgba(88, 101, 242, 0.28);
+      border-color: #9aa4ff;
+    }
+
+    /* Collapsible macOS Grouped Options */
+    details {
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding-top: 10px;
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.86);
+      cursor: pointer;
+      list-style: none;
+      padding: 2px 2px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-right: 1.5px solid rgba(255, 255, 255, 0.55);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.55);
+      transform: rotate(-45deg);
+      transition: transform 0.15s ease;
+      margin-right: 4px;
+    }
+    details[open] summary::after { transform: rotate(45deg); }
+
+    .options-body { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* macOS Segmented Control */
+    .seg-group {
+      display: flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .seg-btn {
+      flex: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+    }
+
+    /* macOS Inset Grouped Rows */
+    .inset-group {
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .inset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .inset-row:first-child { border-top: none; }
+    .inset-row.stack {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+    }
+    .row-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    /* macOS Pill Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 32px;
+      height: 18px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: background 0.16s ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      transition: transform 0.16s ease;
+    }
+    .switch input:checked + .slider { background: #5865f2; }
+    .switch input:checked + .slider::before { transform: translateX(14px); }
+    .switch input:focus-visible + .slider { outline: 2px solid #9aa4ff; outline-offset: 2px; }
+
+    /* Compact Inputs & Selects */
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.22);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      -webkit-user-select: text;
+    }
+    .inset-row select {
+      width: auto;
+      max-width: 130px;
+      padding: 4px 7px;
+    }
+    input[type="text"]:focus,
+    select:focus {
+      border-color: #9aa4ff;
+    }
+    select option { background: #232326; color: #fff; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .btn-reset {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: rgba(255, 255, 255, 0.11); color: #fff; }
+
+    .shortcut-note {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.48);
+      text-align: center;
+    }
+
+    button:focus-visible, summary:focus-visible {
+      outline: 2px solid #9aa4ff;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-title">Discord RPC</span>
+      <span id="langTag" class="lang-pill">EN</span>
+    </div>
+    <span id="badge" class="status-pill"><span class="status-dot"></span><span id="status">Stopped</span></span>
+  </div>
+
+  <div id="presenceBox" class="preview empty">
+    <div id="verbEl" class="preview-verb">Watching IINA</div>
+    <div class="preview-row">
+      <div class="art-wrap">
+        <img class="art-img" src="assets/iina.png" alt="IINA" />
+        <span id="artBadge" class="art-badge" aria-hidden="true">
+          <svg id="playIcon" viewBox="0 0 12 12" fill="currentColor"><polygon points="3,2 10,6 3,10"></polygon></svg>
+          <svg id="pauseIcon" viewBox="0 0 12 12" fill="currentColor" hidden><rect x="2.5" y="2" width="2.5" height="8" rx="0.8"></rect><rect x="7" y="2" width="2.5" height="8" rx="0.8"></rect></svg>
+        </span>
+      </div>
+      <div class="preview-meta">
+        <div id="detailsEl" class="preview-details">No media loaded</div>
+        <div id="stateEl" class="preview-state" hidden></div>
+        <div id="progressRow" class="progress-row" hidden>
+          <span id="elapsedEl">0:00</span>
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+          <span id="durationEl">0:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="toggleBtn" class="btn-primary" type="button">Start Rich Presence</button>
+    <button id="privacyBtn" class="btn-privacy" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <span data-ui="privacyShort">Privacy</span>
+    </button>
+  </div>
+
+  <div class="section-label" data-ui="preset">Style Preset</div>
+  <div class="preset-grid" id="presetGrid">
+    <button type="button" class="preset-pill" data-preset="clean">Clean</button>
+    <button type="button" class="preset-pill" data-preset="cinephile">Cinephile</button>
+    <button type="button" class="preset-pill" data-preset="minimal">Minimal</button>
+    <button type="button" class="preset-pill" data-preset="music">Music</button>
+    <button type="button" class="preset-pill" data-preset="custom">Custom</button>
+  </div>
+
+  <div id="customBox" class="custom-box" hidden>
+    <div class="chips" id="varChips">
+      <button type="button" class="chip" data-token="{clean_title}">{clean_title}</button>
+      <button type="button" class="chip" data-token="{se}">{se}</button>
+      <button type="button" class="chip" data-token="{video_badge}">{video_badge}</button>
+      <button type="button" class="chip" data-token="{track_badges}">{track_badges}</button>
+      <button type="button" class="chip" data-token="{chapter}">{chapter}</button>
+      <button type="button" class="chip" data-token="{status}">{status}</button>
+      <button type="button" class="chip" data-token="{resolution}">{resolution}</button>
+      <button type="button" class="chip" data-token="{hdr}">{hdr}</button>
+      <button type="button" class="chip" data-token="{fps}">{fps}</button>
+      <button type="button" class="chip" data-token="{audio_badge}">{audio_badge}</button>
+      <button type="button" class="chip" data-token="{sub_badge}">{sub_badge}</button>
+      <button type="button" class="chip" data-token="{codec}">{codec}</button>
+      <button type="button" class="chip" data-token="{artist}">{artist}</button>
+      <button type="button" class="chip" data-token="{album}">{album}</button>
+    </div>
+    <div class="field">
+      <label class="field-label" for="sbDetails" data-ui="detailsLabel">Line 1 (Details)</label>
+      <input id="sbDetails" type="text" data-key="detailsTemplate" placeholder="{clean_title} • {se}" spellcheck="false" />
+    </div>
+    <div class="field">
+      <label class="field-label" for="sbState" data-ui="stateLabel">Line 2 (State)</label>
+      <input id="sbState" type="text" data-key="stateTemplate" placeholder="{status} • {chapter}" spellcheck="false" />
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label class="field-label" for="sbPlaying" data-ui="playingLabel">Playing text</label>
+        <input id="sbPlaying" type="text" data-key="playingText" placeholder="Playing" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="sbPaused" data-ui="pausedLabel">Paused text</label>
+        <input id="sbPaused" type="text" data-key="pausedText" placeholder="Paused" />
+      </div>
+    </div>
+  </div>
+
+  <details id="optionsSection">
+    <summary data-ui="customize">Customize</summary>
+    <div class="options-body">
+      <div>
+        <div class="section-label" data-ui="activityType">Activity Type</div>
+        <div class="seg-group" data-seg-key="activityType">
+          <button type="button" class="seg-btn" data-val="auto" data-ui="typeAutoShort">Auto</button>
+          <button type="button" class="seg-btn" data-val="3" data-ui="typeWatching">Watching</button>
+          <button type="button" class="seg-btn" data-val="2" data-ui="typeListening">Listening</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label" data-ui="timestampMode">Timestamp</div>
+        <div class="seg-group" data-seg-key="timestampMode">
+          <button type="button" class="seg-btn" data-val="remaining">Bar</button>
+          <button type="button" class="seg-btn" data-val="elapsed">Elapsed</button>
+          <button type="button" class="seg-btn" data-val="none">Off</button>
+        </div>
+      </div>
+
+      <div class="inset-group">
+        <div class="inset-row">
+          <span class="row-label" data-ui="language">Language</span>
+          <select id="sbLang" data-key="language">
+            <option value="auto">Auto</option>
+            <option value="en">English</option>
+            <option value="ro">Română</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="it">Italiano</option>
+            <option value="pt">Português</option>
+            <option value="ja">日本語</option>
+            <option value="zh-Hans">简体中文</option>
+            <option value="ko">한국어</option>
+          </select>
+        </div>
+        <div class="inset-row">
+          <span class="row-label" data-ui="statusDisplay">Member List Header</span>
+          <select id="sbDisplay" data-key="statusDisplayType">
+            <option value="0" data-ui="displayApp">IINA</option>
+            <option value="2" data-ui="displayTitle">Media Title</option>
+            <option value="1" data-ui="displayState">Status</option>
+          </select>
+        </div>
+        <div class="inset-row">
+          <span class="row-label" data-ui="pauseHideMinutes">Auto-hide after paused</span>
+          <select id="sbPauseHide" data-key="pauseHideMinutes">
+            <option value="0" data-ui="pauseHideOff">Never</option>
+            <option value="5">5 min</option>
+            <option value="10">10 min</option>
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="inset-group">
+        <label class="inset-row">
+          <span class="row-label" data-ui="cleanTitle">Clean release filenames</span>
+          <span class="switch"><input type="checkbox" data-key="cleanTitleEnabled" /><span class="slider"></span></span>
+        </label>
+        <label class="inset-row">
+          <span class="row-label" data-ui="autoStart">Auto-start on file open</span>
+          <span class="switch"><input type="checkbox" data-key="autoStart" /><span class="slider"></span></span>
+        </label>
+        <label class="inset-row">
+          <span class="row-label" data-ui="showWhenPaused">Keep visible while paused</span>
+          <span class="switch"><input type="checkbox" data-key="showWhenPaused" /><span class="slider"></span></span>
+        </label>
+        <label class="inset-row">
+          <span class="row-label" data-ui="hideExt">Hide file extension</span>
+          <span class="switch"><input type="checkbox" data-key="hideFilenameExtension" /><span class="slider"></span></span>
+        </label>
+      </div>
+
+      <div class="inset-group">
+        <div class="inset-row stack">
+          <label class="row-label" for="sbBlacklist" data-ui="blacklist">Blacklist (folders or keywords)</label>
+          <input id="sbBlacklist" type="text" data-key="blacklist" placeholder="Screen Recording, /Private/" spellcheck="false" />
+        </div>
+      </div>
+
+      <button id="resetBtn" class="btn-reset" type="button" data-ui="reset">Reset to Defaults</button>
+    </div>
+  </details>
+
+  <div id="hintEl" class="shortcut-note">Shortcut: Shift + D</div>
+
+  <script>
+    const badge = document.getElementById("badge");
+    const statusEl = document.getElementById("status");
+    const langTag = document.getElementById("langTag");
+    const presenceBox = document.getElementById("presenceBox");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const verbEl = document.getElementById("verbEl");
+    const detailsEl = document.getElementById("detailsEl");
+    const stateEl = document.getElementById("stateEl");
+    const progressRow = document.getElementById("progressRow");
+    const elapsedEl = document.getElementById("elapsedEl");
+    const durationEl = document.getElementById("durationEl");
+    const progressFill = document.getElementById("progressFill");
+    const btn = document.getElementById("toggleBtn");
+    const privacyBtn = document.getElementById("privacyBtn");
+    const customBox = document.getElementById("customBox");
+    const hintEl = document.getElementById("hintEl");
+
+    let lastFocusedInput = document.getElementById("sbDetails");
+    ["sbDetails", "sbState"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("focus", () => { lastFocusedInput = el; });
+    });
+
+    function emitPrefValue(key, value) {
+      iina.postMessage("setPref", { key, value });
+    }
+
+    function emitPref(el) {
+      const key = el.getAttribute("data-key");
+      const value = el.type === "checkbox" ? Boolean(el.checked) : el.value;
+      emitPrefValue(key, value);
+    }
+
+    let debounceTimer = null;
+    document.querySelectorAll("[data-key]").forEach((el) => {
+      if (el.type === "text") {
+        el.addEventListener("input", () => {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(() => emitPref(el), 220);
+        });
+        el.addEventListener("change", () => emitPref(el));
+      } else {
+        el.addEventListener("change", () => emitPref(el));
+      }
+    });
+
+    document.getElementById("presetGrid").addEventListener("click", (e) => {
+      const pill = e.target.closest(".preset-pill");
+      if (!pill) return;
+      const preset = pill.getAttribute("data-preset");
+      customBox.hidden = preset !== "custom";
+      document.querySelectorAll(".preset-pill").forEach((p) =>
+        p.classList.toggle("active", p === pill)
+      );
+      emitPrefValue("preset", preset);
+    });
+
+    document.querySelectorAll("[data-seg-key]").forEach((group) => {
+      const key = group.getAttribute("data-seg-key");
+      group.addEventListener("click", (e) => {
+        const b = e.target.closest(".seg-btn");
+        if (!b) return;
+        const val = b.getAttribute("data-val");
+        group.querySelectorAll(".seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+        emitPrefValue(key, val);
+      });
+    });
+
+    document.getElementById("varChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip || !lastFocusedInput) return;
+      const token = chip.getAttribute("data-token");
+      const start = lastFocusedInput.selectionStart ?? lastFocusedInput.value.length;
+      const end = lastFocusedInput.selectionEnd ?? lastFocusedInput.value.length;
+      lastFocusedInput.value =
+        lastFocusedInput.value.slice(0, start) + token + lastFocusedInput.value.slice(end);
+      lastFocusedInput.focus();
+      lastFocusedInput.setSelectionRange(start + token.length, start + token.length);
+      emitPref(lastFocusedInput);
+    });
+
+    btn.addEventListener("click", () => iina.postMessage("toggle"));
+    privacyBtn.addEventListener("click", () => iina.postMessage("togglePrivacy"));
+    document.getElementById("resetBtn").addEventListener("click", () => iina.postMessage("resetPrefs"));
+
+    let localElapsed = 0;
+    let localDuration = 0;
+    let localPlaying = false;
+    let localShowBar = false;
+
+    function fmtTime(sec) {
+      const total = Math.max(0, Math.floor(sec));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      const pad = (n) => (n < 10 ? "0" + n : String(n));
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function renderProgress() {
+      if (localShowBar && localDuration > 0) {
+        elapsedEl.textContent = fmtTime(localElapsed);
+        durationEl.textContent = fmtTime(localDuration);
+        const pct = Math.min(100, Math.max(0, (localElapsed / localDuration) * 100));
+        progressFill.style.width = `${pct.toFixed(1)}%`;
+        progressRow.hidden = false;
+      } else {
+        progressRow.hidden = true;
+      }
+    }
+
+    setInterval(() => {
+      if (localPlaying && localShowBar && localDuration > 0 && localElapsed < localDuration) {
+        localElapsed += 1;
+        renderProgress();
+      }
+    }, 1000);
+
+    iina.onMessage("state", (payload) => {
+      const {
+        running,
+        connectionStatus,
+        lang,
+        details,
+        state,
+        activityType,
+        elapsedSec,
+        durationSec,
+        paused,
+        hasMedia,
+        prefs = {},
+        strings = {},
+        ui = {},
+      } = payload || {};
+
+      const active = Boolean(running);
+      const isPrivate = Boolean(prefs.privacyMode);
+      const conn = active ? connectionStatus || "waiting" : "stopped";
+
+      badge.classList.toggle("connected", conn === "connected");
+      badge.classList.toggle("waiting", conn === "waiting");
+      statusEl.textContent =
+        conn === "connected"
+          ? strings.active || "Connected"
+          : conn === "waiting"
+            ? strings.waiting || "Waiting for Discord…"
+            : strings.stopped || "Stopped";
+
+      btn.textContent = active ? (strings.stop || "Stop Rich Presence") : (strings.start || "Start Rich Presence");
+      privacyBtn.classList.toggle("on", isPrivate);
+      privacyBtn.setAttribute("aria-pressed", String(isPrivate));
+      hintEl.textContent = strings.shortcut || "Shortcut: Shift + D";
+      if (lang) langTag.textContent = lang.toUpperCase();
+
+      playIcon.hidden = Boolean(paused);
+      pauseIcon.hidden = !Boolean(paused);
+
+      const verb =
+        activityType === 2
+          ? strings.listening || "Listening to"
+          : activityType === 0
+            ? strings.playingVerb || "Playing"
+            : strings.watching || "Watching";
+      const displayType = Number(prefs.statusDisplayType || "0");
+      const headerTarget =
+        !isPrivate && displayType === 2 && details
+          ? details
+          : !isPrivate && displayType === 1 && state
+            ? state
+            : "IINA";
+      verbEl.textContent = `${verb} ${headerTarget}`;
+
+      if (details) {
+        detailsEl.textContent = details;
+        presenceBox.classList.remove("empty");
+      } else {
+        detailsEl.textContent = strings.noMedia || "No media loaded";
+        presenceBox.classList.add("empty");
+      }
+
+      if (state) {
+        stateEl.textContent = state;
+        stateEl.hidden = false;
+      } else {
+        stateEl.hidden = true;
+      }
+
+      localElapsed = Number(elapsedSec) || 0;
+      localDuration = Number(durationSec) || 0;
+      localPlaying = Boolean(hasMedia && !paused);
+      localShowBar = Boolean(hasMedia && !paused && prefs.timestampMode !== "none" && localDuration > 0);
+      renderProgress();
+
+      // Sync preset pills & custom box visibility
+      const currentPreset = String(prefs.preset || "clean");
+      customBox.hidden = currentPreset !== "custom";
+      document.querySelectorAll(".preset-pill").forEach((p) =>
+        p.classList.toggle("active", p.getAttribute("data-preset") === currentPreset)
+      );
+
+      // Sync segmented controls
+      document.querySelectorAll("[data-seg-key]").forEach((group) => {
+        const k = group.getAttribute("data-seg-key");
+        const val = String(prefs[k] ?? "");
+        group.querySelectorAll(".seg-btn").forEach((b) =>
+          b.classList.toggle("active", b.getAttribute("data-val") === val)
+        );
+      });
+
+      // Localize UI labels
+      document.querySelectorAll("[data-ui]").forEach((el) => {
+        const k = el.getAttribute("data-ui");
+        if (ui[k]) el.textContent = ui[k];
+      });
+      const playingIn = document.getElementById("sbPlaying");
+      const pausedIn = document.getElementById("sbPaused");
+      if (playingIn && strings.playing) playingIn.placeholder = strings.playing;
+      if (pausedIn && strings.paused) pausedIn.placeholder = strings.paused;
+
+      // Sync inputs & switches
+      document.querySelectorAll("[data-key]").forEach((el) => {
+        if (document.activeElement === el) return;
+        const k = el.getAttribute("data-key");
+        if (!(k in prefs)) return;
+        if (el.type === "checkbox") {
+          el.checked = Boolean(prefs[k]);
+        } else {
+          el.value = String(prefs[k] ?? "");
+        }
+      });
+    });
+
+    iina.postMessage("ready");
+  </script>
+</body>
+</html>

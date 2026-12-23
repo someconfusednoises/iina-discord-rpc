@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discord Rich Presence Preferences</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f5f7;
+      --group-bg: rgba(255, 255, 255, 0.85);
+      --text: #1c1c1e;
+      --text-secondary: #5a5a60;
+      --border: rgba(0, 0, 0, 0.09);
+      --hairline: rgba(0, 0, 0, 0.07);
+      --input-bg: rgba(0, 0, 0, 0.04);
+      --input-border: rgba(0, 0, 0, 0.14);
+      --seg-bg: rgba(0, 0, 0, 0.07);
+      --seg-active: #ffffff;
+      --pill-bg: rgba(0, 0, 0, 0.055);
+      --accent: #5865f2;
+      --accent-text: #3c46c6;
+      --focus-ring: rgba(88, 101, 242, 0.35);
+      --switch-off: rgba(0, 0, 0, 0.18);
+      --preview-bg: #1e1f22;
+      --preview-text: #f2f3f5;
+      --preview-sub: #b5bac1;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1e;
+        --group-bg: rgba(255, 255, 255, 0.055);
+        --text: #f2f2f7;
+        --text-secondary: #a1a1aa;
+        --border: rgba(255, 255, 255, 0.1);
+        --hairline: rgba(255, 255, 255, 0.075);
+        --input-bg: rgba(0, 0, 0, 0.24);
+        --input-border: rgba(255, 255, 255, 0.15);
+        --seg-bg: rgba(0, 0, 0, 0.32);
+        --seg-active: rgba(255, 255, 255, 0.16);
+        --pill-bg: rgba(255, 255, 255, 0.07);
+        --accent-text: #9aa4ff;
+        --switch-off: rgba(255, 255, 255, 0.22);
+        --preview-bg: #141517;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding: 18px 20px 28px;
+      max-width: 620px;
+    }
+
+    ::selection { background: rgba(88, 101, 242, 0.28); }
+
+    /* Live Discord Card */
+    .preview-card {
+      background: var(--preview-bg);
+      color: var(--preview-text);
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+      margin-bottom: 18px;
+    }
+    .preview-verb {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--preview-sub);
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .preview-body {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .preview-art {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+    }
+    .preview-art img {
+      width: 54px;
+      height: 54px;
+      border-radius: 11px;
+      display: block;
+    }
+    .preview-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1e1f22;
+      border: 2.5px solid var(--preview-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .preview-badge svg { width: 9px; height: 9px; }
+    .preview-meta { min-width: 0; flex: 1; }
+    .preview-details {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--preview-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .preview-state {
+      font-size: 12px;
+      color: var(--preview-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .preview-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--preview-sub);
+      font-variant-numeric: tabular-nums;
+    }
+    .preview-bar-row[hidden] { display: none; }
+    .preview-track {
+      flex: 1;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .preview-fill {
+      width: 32%;
+      height: 100%;
+      background: #fff;
+      border-radius: 999px;
+    }
+
+    /* Section Headings */
+    .group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 16px 0 7px 4px;
+    }
+    .group-title:first-of-type { margin-top: 0; }
+
+    /* 1-Click Preset Pills */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .preset-pill {
+      appearance: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--group-bg);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .preset-pill:hover { border-color: var(--accent); }
+    .preset-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* macOS Inset Grouped List */
+    .inset-group {
+      border-radius: 11px;
+      background: var(--group-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .inset-group[hidden] { display: none; }
+    .inset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 13px;
+      border-top: 1px solid var(--hairline);
+    }
+    .inset-row:first-child { border-top: none; }
+    .inset-row.stack {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .row-text { min-width: 0; flex: 1; }
+    .row-title { font-size: 13px; font-weight: 500; color: var(--text); }
+    .row-sub { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+
+    /* macOS Segmented Control */
+    .seg-group {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--seg-bg);
+      flex-shrink: 0;
+    }
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .seg-btn.active {
+      background: var(--seg-active);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+
+    /* macOS Pill Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background 0.16s ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+      transition: transform 0.16s ease;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(16px); }
+    .switch input:focus-visible + .slider { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Inputs & Selects */
+    input[type="text"],
+    select {
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .inset-row.stack input[type="text"] { width: 100%; }
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .mini-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    /* Variable Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--accent-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+
+    /* Hidden bound selects synced by segmented controls / pills */
+    .sr-bound {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+    }
+
+    .footer {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .reset-btn {
+      appearance: none;
+      padding: 6px 13px;
+      border-radius: 7px;
+      border: 1px solid var(--input-border);
+      background: var(--group-bg);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .reset-btn:hover { border-color: var(--accent); }
+    .status-note { font-size: 12px; color: var(--text-secondary); }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="preview-card" aria-live="polite">
+    <div id="pvVerb" class="preview-verb">Watching IINA</div>
+    <div class="preview-body">
+      <div class="preview-art" id="pvArt" title="IINA">
+        <img src="assets/iina.png" alt="IINA" />
+        <span class="preview-badge" id="pvSmallDot" title="Playing">
+          <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><polygon points="3,2 10,6 3,10"></polygon></svg>
+        </span>
+      </div>
+      <div class="preview-meta">
+        <div id="pvDetails" class="preview-details">Dune: Part Two (2024)</div>
+        <div id="pvState" class="preview-state">Playing • Chapter 4</div>
+        <div id="pvBarRow" class="preview-bar-row">
+          <span id="pvElapsed">42:15</span>
+          <div class="preview-track"><div id="pvFill" class="preview-fill"></div></div>
+          <span id="pvDuration">2:46:25</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden bindings for segmented controls & media snapshot -->
+  <input type="text" class="sr-bound" tabindex="-1" id="prefLastMedia" />
+  <select class="sr-bound" tabindex="-1" id="prefPreset">
+    <option value="clean">clean</option>
+    <option value="cinephile">cinephile</option>
+    <option value="minimal">minimal</option>
+    <option value="music">music</option>
+    <option value="custom">custom</option>
+  </select>
+  <select class="sr-bound" tabindex="-1" id="prefActivityType">
+    <option value="auto">auto</option>
+    <option value="3">3</option>
+    <option value="2">2</option>
+    <option value="0">0</option>
+  </select>
+  <select class="sr-bound" tabindex="-1" id="prefTimestampMode">
+    <option value="remaining">remaining</option>
+    <option value="elapsed">elapsed</option>
+    <option value="none">none</option>
+  </select>
+
+  <div class="group-title" data-i18n="preset">Style Preset</div>
+  <div class="preset-bar" id="presetBar">
+    <button type="button" class="preset-pill" data-preset="clean">Clean</button>
+    <button type="button" class="preset-pill" data-preset="cinephile">Cinephile</button>
+    <button type="button" class="preset-pill" data-preset="minimal">Minimal</button>
+    <button type="button" class="preset-pill" data-preset="music">Music</button>
+    <button type="button" class="preset-pill" data-preset="custom">Custom</button>
+  </div>
+
+  <div id="customGroup" class="inset-group" hidden>
+    <div class="inset-row stack">
+      <div class="row-title" data-i18n="textTemplates">Text Formatting</div>
+      <div class="row-sub" data-i18n="variablesHint">Click a variable to insert it into the focused field. Empty separators collapse automatically.</div>
+      <div class="chips" id="varChips">
+        <button type="button" class="chip" data-token="{clean_title}">{clean_title}</button>
+        <button type="button" class="chip" data-token="{title}">{title}</button>
+        <button type="button" class="chip" data-token="{se}">{se}</button>
+        <button type="button" class="chip" data-token="{video_badge}">{video_badge}</button>
+        <button type="button" class="chip" data-token="{track_badges}">{track_badges}</button>
+        <button type="button" class="chip" data-token="{audio_badge}">{audio_badge}</button>
+        <button type="button" class="chip" data-token="{sub_badge}">{sub_badge}</button>
+        <button type="button" class="chip" data-token="{chapter}">{chapter}</button>
+        <button type="button" class="chip" data-token="{status}">{status}</button>
+        <button type="button" class="chip" data-token="{resolution}">{resolution}</button>
+        <button type="button" class="chip" data-token="{hdr}">{hdr}</button>
+        <button type="button" class="chip" data-token="{fps}">{fps}</button>
+        <button type="button" class="chip" data-token="{codec}">{codec}</button>
+        <button type="button" class="chip" data-token="{bitrate}">{bitrate}</button>
+        <button type="button" class="chip" data-token="{artist}">{artist}</button>
+        <button type="button" class="chip" data-token="{album}">{album}</button>
+      </div>
+    </div>
+    <div class="inset-row stack">
+      <label class="mini-label" for="prefDetails" data-i18n="detailsLabel">Line 1 (Details)</label>
+      <input id="prefDetails" type="text" data-pref-key="detailsTemplate" placeholder="{clean_title} • {se}" spellcheck="false" />
+    </div>
+    <div class="inset-row stack">
+      <label class="mini-label" for="prefState" data-i18n="stateLabel">Line 2 (State)</label>
+      <input id="prefState" type="text" data-pref-key="stateTemplate" placeholder="{status} • {chapter}" spellcheck="false" />
+    </div>
+    <div class="inset-row stack">
+      <div class="grid-2">
+        <div>
+          <label class="mini-label" for="prefLargeText" data-i18n="largeTextLabel">Large icon hover text</label>
+          <input id="prefLargeText" type="text" data-pref-key="largeTextTemplate" placeholder="IINA • {resolution} • {hdr}" spellcheck="false" />
+        </div>
+        <div>
+          <label class="mini-label" for="prefSmallText" data-i18n="smallTextLabel">Small icon hover text</label>
+          <input id="prefSmallText" type="text" data-pref-key="smallTextTemplate" placeholder="{status}" spellcheck="false" />
+        </div>
+      </div>
+    </div>
+    <div class="inset-row stack">
+      <div class="grid-3">
+        <div>
+          <label class="mini-label" for="prefPlayingText" data-i18n="playingLabel">Playing text</label>
+          <input id="prefPlayingText" type="text" data-pref-key="playingText" placeholder="Playing" />
+        </div>
+        <div>
+          <label class="mini-label" for="prefPausedText" data-i18n="pausedLabel">Paused text</label>
+          <input id="prefPausedText" type="text" data-pref-key="pausedText" placeholder="Paused" />
+        </div>
+        <div>
+          <label class="mini-label" for="prefIdleText" data-i18n="idleLabel">Idle text</label>
+          <input id="prefIdleText" type="text" data-pref-key="idleText" placeholder="Idle" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="group-title" data-i18n="behavior">Playback &amp; Display</div>
+  <div class="inset-group">
+    <div class="inset-row">
+      <div class="row-text"><div class="row-title" data-i18n="activityType">Activity Type</div></div>
+      <div class="seg-group" data-seg-for="prefActivityType">
+        <button type="button" class="seg-btn" data-val="auto" data-i18n="typeAutoShort">Auto</button>
+        <button type="button" class="seg-btn" data-val="3" data-i18n="typeWatching">Watching</button>
+        <button type="button" class="seg-btn" data-val="2" data-i18n="typeListening">Listening</button>
+      </div>
+    </div>
+    <div class="inset-row">
+      <div class="row-text"><div class="row-title" data-i18n="timestampMode">Timestamp</div></div>
+      <div class="seg-group" data-seg-for="prefTimestampMode">
+        <button type="button" class="seg-btn" data-val="remaining">Progress Bar</button>
+        <button type="button" class="seg-btn" data-val="elapsed">Elapsed</button>
+        <button type="button" class="seg-btn" data-val="none">Hidden</button>
+      </div>
+    </div>
+    <div class="inset-row">
+      <div class="row-text"><div class="row-title" data-i18n="language">Language</div></div>
+      <select id="prefLanguage" data-pref-key="language">
+        <option value="auto" data-i18n="languageAuto">Auto (IINA / macOS)</option>
+        <option value="en">English</option>
+        <option value="ro">Română</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="it">Italiano</option>
+        <option value="pt">Português</option>
+        <option value="ja">日本語</option>
+        <option value="zh-Hans">简体中文</option>
+        <option value="ko">한국어</option>
+      </select>
+    </div>
+    <div class="inset-row">
+      <div class="row-text"><div class="row-title" data-i18n="statusDisplay">Member List Header</div></div>
+      <select id="prefStatusDisplay" data-pref-key="statusDisplayType">
+        <option value="0" data-i18n="displayApp">App Name (IINA)</option>
+        <option value="2" data-i18n="displayTitle">Media Title (Line 1)</option>
+        <option value="1" data-i18n="displayState">Status (Line 2)</option>
+      </select>
+    </div>
+    <div class="inset-row">
+      <div class="row-text"><div class="row-title" data-i18n="pauseHideMinutes">Auto-hide after paused</div></div>
+      <select id="prefPauseHide" data-pref-key="pauseHideMinutes">
+        <option value="0" data-i18n="pauseHideOff">Never</option>
+        <option value="5">5 min</option>
+        <option value="10">10 min</option>
+        <option value="15">15 min</option>
+        <option value="30">30 min</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="inset-group">
+    <label class="inset-row">
+      <div class="row-text">
+        <div class="row-title" data-i18n="cleanTitle">Clean release filenames</div>
+      </div>
+      <span class="switch"><input type="checkbox" data-type="bool" data-pref-key="cleanTitleEnabled" /><span class="slider"></span></span>
+    </label>
+    <label class="inset-row">
+      <div class="row-text">
+        <div class="row-title" data-i18n="privacyMode">Privacy mode (hide media title)</div>
+      </div>
+      <span class="switch"><input type="checkbox" data-type="bool" data-pref-key="privacyMode" /><span class="slider"></span></span>
+    </label>
+    <label class="inset-row">
+      <div class="row-text">
+        <div class="row-title" data-i18n="autoStart">Start automatically when a file opens</div>
+      </div>
+      <span class="switch"><input type="checkbox" data-type="bool" data-pref-key="autoStart" /><span class="slider"></span></span>
+    </label>
+    <label class="inset-row">
+      <div class="row-text">
+        <div class="row-title" data-i18n="showWhenPaused">Keep presence visible while paused</div>
+      </div>
+      <span class="switch"><input type="checkbox" data-type="bool" data-pref-key="showWhenPaused" /><span class="slider"></span></span>
+    </label>
+    <label class="inset-row">
+      <div class="row-text">
+        <div class="row-title" data-i18n="hideExt">Hide file extension when title uses filename</div>
+      </div>
+      <span class="switch"><input type="checkbox" data-type="bool" data-pref-key="hideFilenameExtension" /><span class="slider"></span></span>
+    </label>
+    <div class="inset-row stack">
+      <label class="row-title" for="prefBlacklist" data-i18n="blacklist">Blacklist (folders or keywords)</label>
+      <input id="prefBlacklist" type="text" data-pref-key="blacklist" placeholder="Screen Recording, /Private/" spellcheck="false" />
+    </div>
+  </div>
+
+  <div class="footer">
+    <button type="button" class="reset-btn" id="resetBtn" data-i18n="reset">Reset to Defaults</button>
+    <span class="status-note" id="statusNote"></span>
+  </div>
+
+  <script src="locales.js"></script>
+  <script>
+    const LOCALES = window.IINA_DISCORD_LOCALES || { en: {} };
+    const PRESETS = {
+      clean: {
+        detailsTemplate: "{clean_title} - {se}",
+        stateTemplate: "{chapter} {track_badges}",
+      },
+      cinephile: {
+        detailsTemplate: "{clean_title} - {se}",
+        stateTemplate: "{video_badge} {track_badges}",
+      },
+      minimal: {
+        detailsTemplate: "{clean_title} - {se}",
+        stateTemplate: "{video_badge}",
+      },
+      music: {
+        detailsTemplate: "{title}",
+        stateTemplate: "{music_badge}",
+      },
+    };
+    const DEFAULTS = {
+      language: "auto",
+      activityType: "auto",
+      statusDisplayType: "0",
+      preset: "clean",
+      detailsTemplate: "{clean_title} - {se}",
+      stateTemplate: "{chapter} {track_badges}",
+      largeTextTemplate: "IINA {codec} {audio} {bitrate}",
+      smallTextTemplate: "{status}",
+      playingText: "",
+      pausedText: "",
+      idleText: "",
+      timestampMode: "remaining",
+      pauseHideMinutes: "0",
+      blacklist: "",
+      cleanTitleEnabled: true,
+      privacyMode: false,
+      autoStart: true,
+      showWhenPaused: true,
+      hideFilenameExtension: true,
+    };
+
+    const byKey = (key) => {
+      const idMap = {
+        preset: "prefPreset",
+        activityType: "prefActivityType",
+        timestampMode: "prefTimestampMode",
+        lastMediaSnapshot: "prefLastMedia",
+      };
+      if (idMap[key]) return document.getElementById(idMap[key]);
+      return document.querySelector(`[data-pref-key="${key}"]`);
+    };
+    // IINA injects window.iina after inline scripts may run, so resolve it lazily
+    const getIinaPrefs = () => (window.iina && window.iina.preferences ? window.iina.preferences : null);
+    function savePref(key, val) {
+      const p = getIinaPrefs();
+      if (p && typeof p.set === "function") p.set(key, val);
+    }
+    const customGroup = document.getElementById("customGroup");
+    let lastFocusedTemplate = byKey("detailsTemplate");
+
+    ["detailsTemplate", "stateTemplate", "largeTextTemplate", "smallTextTemplate"].forEach((key) => {
+      const el = byKey(key);
+      if (el) el.addEventListener("focus", () => { lastFocusedTemplate = el; });
+    });
+
+    function resolveLang(prefValue) {
+      if (prefValue && prefValue !== "auto" && LOCALES[prefValue]) return prefValue;
+      const nav = (navigator.language || "en").trim();
+      if (LOCALES[nav]) return nav;
+      if (nav.toLowerCase().startsWith("zh-hans") || nav.toLowerCase() === "zh-cn") return "zh-Hans";
+      const base = nav.toLowerCase().split(/[-_]/)[0];
+      return LOCALES[base] ? base : "en";
+    }
+
+    function getLocaleStrings() {
+      const prefLang = byKey("language")?.value || "auto";
+      const lang = resolveLang(prefLang);
+      const en = LOCALES.en || {};
+      const cur = LOCALES[lang] || {};
+      return {
+        lang,
+        strings: Object.assign({}, en, cur),
+        ui: Object.assign({}, en.ui || {}, cur.ui || {}),
+      };
+    }
+
+    function applyUiLocalization() {
+      const { strings, ui } = getLocaleStrings();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (ui[key]) el.textContent = ui[key];
+      });
+      const playingEl = byKey("playingText");
+      const pausedEl = byKey("pausedText");
+      const idleEl = byKey("idleText");
+      if (playingEl) playingEl.placeholder = strings.playing || "Playing";
+      if (pausedEl) pausedEl.placeholder = strings.paused || "Paused";
+      if (idleEl) idleEl.placeholder = strings.idle || "Idle";
+    }
+
+    function renderTemplate(template, vars) {
+      if (!template) return "";
+      let out = String(template).replace(/\{([a-zA-Z0-9_]+)\}/g, (_, k) =>
+        vars[k] === undefined || vars[k] === null ? "" : String(vars[k])
+      );
+      return out
+        .replace(/\[\s*[•·|│—/]\s*/g, "[")
+        .replace(/\s*[•·|│—/]\s*\]/g, "]")
+        .replace(/\(\s*[•·|│—/]\s*/g, "(")
+        .replace(/\s*[•·|│—/]\s*\)/g, ")")
+        .replace(/\(\s*\)/g, "")
+        .replace(/\[\s*\]/g, "")
+        .replace(/(\s*[•·|│—/]\s*)+/g, (m) => {
+          const sepMatch = m.match(/[•·|│—/]/);
+          return sepMatch ? ` ${sepMatch[0]} ` : " ";
+        })
+        .replace(/^\s*[•·|│—/]\s*|\s*[•·|│—/]\s*$/g, "")
+        .replace(/ +-\s*(?=$)/g, "")
+        .replace(/^\s*- +/g, "")
+        .replace(/\u2002{2,}/g, "\u2002")
+        .replace(/ {2,}/g, " ")
+        .replace(/^[\s\u2002]+|[\s\u2002]+$/g, "");
+    }
+
+    function syncVisualControls() {
+      const presetVal = byKey("preset")?.value || "clean";
+      customGroup.hidden = presetVal !== "custom";
+      document.querySelectorAll(".preset-pill").forEach((p) =>
+        p.classList.toggle("active", p.getAttribute("data-preset") === presetVal)
+      );
+      document.querySelectorAll("[data-seg-for]").forEach((group) => {
+        const target = document.getElementById(group.getAttribute("data-seg-for"));
+        const val = target ? target.value : "";
+        group.querySelectorAll(".seg-btn").forEach((b) =>
+          b.classList.toggle("active", b.getAttribute("data-val") === val)
+        );
+      });
+    }
+
+    function updatePreview() {
+      applyUiLocalization();
+      syncVisualControls();
+      const { strings } = getLocaleStrings();
+      const actRaw = byKey("activityType")?.value || "auto";
+      const actType = actRaw === "auto" ? 3 : Number(actRaw);
+      const verb = actType === 2 ? strings.listening : actType === 0 ? strings.playingVerb : strings.watching;
+      const customPlaying = (byKey("playingText")?.value || "").trim();
+      const hideExt = Boolean(byKey("hideFilenameExtension")?.checked);
+      const cleanEnabled = Boolean(byKey("cleanTitleEnabled")?.checked);
+      const isPrivate = Boolean(byKey("privacyMode")?.checked);
+
+      const rawTitle = hideExt ? "Dune.Part.Two.2024.2160p.WEB-DL.DV.Atmos" : "Dune.Part.Two.2024.2160p.WEB-DL.DV.Atmos.mkv";
+      const fallbackVars = {
+        title: rawTitle,
+        clean_title: cleanEnabled ? "Dune: Part Two (2024)" : rawTitle,
+        filename: rawTitle,
+        se: "",
+        chapter: "Chapter 4",
+        status: customPlaying || strings.playing || "Playing",
+        elapsed: "42:15",
+        duration: "2:46:25",
+        remaining: "2:04:10",
+        percent: "25%",
+        resolution: "4K",
+        hdr: "DV",
+        audio: "Atmos",
+        audio_lang: "EN",
+        sub_lang: "Sub RO",
+        codec: "HEVC",
+        fps: "24fps",
+        bitrate: "18.4 Mbps",
+        video_badge: "4K DV 24fps",
+        audio_badge: "EN",
+        sub_badge: "CC RO",
+        track_badges: "(EN, CC RO)",
+        music_badge: "Hans Zimmer - Dune: Part Two (Atmos)",
+        speed: "",
+        playlist: "",
+        artist: "Hans Zimmer",
+        album: "Dune: Part Two",
+      };
+
+      let sampleVars = fallbackVars;
+      const snapRaw = byKey("lastMediaSnapshot")?.value || "";
+      if (snapRaw) {
+        try {
+          const parsedSnap = JSON.parse(snapRaw);
+          if (parsedSnap && (parsedSnap.clean_title || parsedSnap.title)) {
+            const vBadge = [parsedSnap.resolution, parsedSnap.hdr, parsedSnap.fps].filter(Boolean).join(" ");
+            const aCode = parsedSnap.audio_lang || "";
+            const sCode = String(parsedSnap.sub_lang || "").replace(/^Sub\s+/i, "");
+            const tBadge =
+              aCode && sCode
+                ? (aCode === sCode ? `(${aCode}, CC)` : `(${aCode}, CC ${sCode})`)
+                : aCode
+                  ? `(${aCode})`
+                  : sCode
+                    ? `(CC ${sCode})`
+                    : "";
+            const mMeta = [parsedSnap.artist, parsedSnap.album].filter(Boolean).join(" - ");
+            const mBadge = mMeta && parsedSnap.audio ? `${mMeta} (${parsedSnap.audio})` : (mMeta || parsedSnap.audio || "");
+            sampleVars = Object.assign({}, parsedSnap, {
+              clean_title: cleanEnabled ? (parsedSnap.clean_title || parsedSnap.title) : (parsedSnap.title || parsedSnap.filename),
+              status: customPlaying || strings.playing || parsedSnap.status || "Playing",
+              video_badge: vBadge,
+              audio_badge: aCode,
+              sub_badge: sCode ? `CC ${sCode}` : "",
+              track_badges: tBadge,
+              music_badge: mBadge,
+            });
+          }
+        } catch (_) {}
+      }
+
+      const presetKey = byKey("preset")?.value || "clean";
+      const presetDef = PRESETS[presetKey];
+      const detailsTpl = presetDef ? presetDef.detailsTemplate : (byKey("detailsTemplate")?.value || DEFAULTS.detailsTemplate);
+      const stateTpl = presetDef ? presetDef.stateTemplate : (byKey("stateTemplate")?.value || DEFAULTS.stateTemplate);
+
+      const details = isPrivate
+        ? (strings.privacyVideo || "Watching a video")
+        : renderTemplate(detailsTpl, sampleVars);
+      let state = isPrivate
+        ? sampleVars.status
+        : renderTemplate(stateTpl, sampleVars);
+      if (!isPrivate && !state && presetDef) {
+        state = sampleVars.video_badge || sampleVars.status;
+      }
+
+      const displayType = Number(byKey("statusDisplayType")?.value || "0");
+      const headerTarget =
+        !isPrivate && displayType === 2 && details
+          ? details
+          : !isPrivate && displayType === 1 && state
+            ? state
+            : "IINA";
+
+      document.getElementById("pvVerb").textContent = `${verb} ${headerTarget}`;
+      document.getElementById("pvDetails").textContent = details || "—";
+      document.getElementById("pvState").textContent = state || "";
+      document.getElementById("pvState").hidden = !state;
+
+      const tsMode = byKey("timestampMode")?.value || "remaining";
+      const barRow = document.getElementById("pvBarRow");
+      barRow.hidden = tsMode === "none" || !sampleVars.duration;
+      document.getElementById("pvElapsed").textContent = sampleVars.elapsed || "0:00";
+      document.getElementById("pvDuration").textContent = tsMode === "elapsed" ? "elapsed" : (sampleVars.duration || "0:00");
+      const pctNum = parseInt(String(sampleVars.percent || "32"), 10);
+      document.getElementById("pvFill").style.width = `${Number.isFinite(pctNum) ? Math.min(100, Math.max(0, pctNum)) : 32}%`;
+    }
+
+    document.getElementById("presetBar").addEventListener("click", (e) => {
+      const pill = e.target.closest(".preset-pill");
+      if (!pill) return;
+      const val = pill.getAttribute("data-preset");
+      const presetEl = byKey("preset");
+      presetEl.value = val;
+      savePref("preset", val);
+      const p = PRESETS[val];
+      if (p) {
+        const dEl = byKey("detailsTemplate");
+        const sEl = byKey("stateTemplate");
+        if (dEl) { dEl.value = p.detailsTemplate; savePref("detailsTemplate", p.detailsTemplate); }
+        if (sEl) { sEl.value = p.stateTemplate; savePref("stateTemplate", p.stateTemplate); }
+      }
+      updatePreview();
+    });
+
+    document.querySelectorAll("[data-seg-for]").forEach((group) => {
+      const targetId = group.getAttribute("data-seg-for");
+      const target = document.getElementById(targetId);
+      const prefKey = targetId === "prefActivityType" ? "activityType" : "timestampMode";
+      group.addEventListener("click", (e) => {
+        const b = e.target.closest(".seg-btn");
+        if (!b || !target) return;
+        const val = b.getAttribute("data-val");
+        target.value = val;
+        savePref(prefKey, val);
+        updatePreview();
+      });
+    });
+
+    document.querySelectorAll("select[data-pref-key]").forEach((sel) => {
+      const key = sel.getAttribute("data-pref-key");
+      sel.addEventListener("change", () => {
+        savePref(key, sel.value);
+        updatePreview();
+      });
+    });
+
+    document.getElementById("varChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip || !lastFocusedTemplate) return;
+      const token = chip.getAttribute("data-token");
+      const input = lastFocusedTemplate;
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.value = input.value.slice(0, start) + token + input.value.slice(end);
+      input.focus();
+      input.setSelectionRange(start + token.length, start + token.length);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    document.querySelectorAll("[data-pref-key]").forEach((el) => {
+      el.addEventListener("input", updatePreview);
+      el.addEventListener("change", updatePreview);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      Object.entries(DEFAULTS).forEach(([key, val]) => {
+        const el = byKey(key);
+        if (el) {
+          if (el.type === "checkbox") el.checked = Boolean(val);
+          else el.value = String(val);
+        }
+        savePref(key, val);
+      });
+      updatePreview();
+      const { ui } = getLocaleStrings();
+      const note = document.getElementById("statusNote");
+      note.textContent = ui.resetDone || "Defaults restored";
+      setTimeout(() => { note.textContent = ""; }, 2500);
+    });
+
+    let hydrateTries = 0;
+    function hydrateFromIinaPrefs() {
+      const iinaPrefs = getIinaPrefs();
+      if (!iinaPrefs || typeof iinaPrefs.get !== "function") {
+        updatePreview();
+        if (hydrateTries++ < 20) setTimeout(hydrateFromIinaPrefs, 100);
+        return;
+      }
+      const keys = Object.keys(DEFAULTS).concat(["lastMediaSnapshot"]);
+      let remaining = keys.length;
+      keys.forEach((key) => {
+        iinaPrefs.get(key, (val) => {
+          const el = byKey(key);
+          if (el && val !== undefined && val !== null) {
+            if (el.type === "checkbox") el.checked = Boolean(val);
+            else el.value = String(val);
+          }
+          remaining -= 1;
+          if (remaining <= 0) updatePreview();
+        });
+      });
+    }
+
+    hydrateFromIinaPrefs();
+    window.addEventListener("load", hydrateFromIinaPrefs);
+  </script>
+</body>
+</html>
