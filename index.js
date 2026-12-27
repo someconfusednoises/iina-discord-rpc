@@ -23,6 +23,8 @@ const WINDOW_ID = `${Date.now()}-${Math.floor(Math.random() * 100000)}`;
 const WIN_STATE_KEY = `@tmp/win-${WINDOW_ID}.json`;
 const WIN_STATE_PATH = utils.resolvePath(WIN_STATE_KEY);
 const STATUS_KEY = "@tmp/discord.status";
+const BROWSE_STATE_KEY = "@tmp/browse.json";
+const JELLYFIN_PLUGIN = `${PLUGINS_DIR}/com.mhajder.iina-jellyfin.iinaplugin`;
 const TMP_DIR = WIN_STATE_PATH.replace(/\/[^/]+$/, "");
 
 const DISCORD_CLIENT_ID = "1449523090013818940";
@@ -81,6 +83,7 @@ const FALLBACK_EN = {
   playingVerb: "Playing",
   privacyVideo: "Watching a video",
   privacyAudio: "Listening to audio",
+  browsing: "Browsing Jellyfin",
   active: "Connected",
   waiting: "Waiting for Discord…",
   stopped: "Stopped",
@@ -119,6 +122,7 @@ function loadLocales() {
 const LOCALES = loadLocales();
 let detectedAppLang = "en";
 let running = false;
+let browsingEnabled = Boolean(getPref("autoStart", true));
 let connectionStatus = "stopped"; // "stopped" | "waiting" | "connected"
 let pausedSince = null;
 let timerId = null;
@@ -616,12 +620,25 @@ function renderTemplate(template, vars) {
   return out;
 }
 
+// Jellyfin/Emby put the access token in the stream URL's query: never show or store it.
+function hideToken(name) {
+  return /[?&](?:api[_-]?key|x-emby-token)=/i.test(name) ? name.replace(/\?.*$/, "") : name;
+}
+
+// Titles set by the Jellyfin plugin: "Series S01E02 - Episode" or "Movie (2010)".
+function parseForcedTitle(title) {
+  const ep = title.match(/^(.+?) (S\d{2,})(E\d{2,}) - /);
+  if (ep) return { title: ep[1], clean_title: ep[1], year: "", season: ep[2], episode: ep[3], se: ep[2] + ep[3] };
+  const movie = title.match(/^.+ \((\d{4})\)$/);
+  return movie ? { title, clean_title: title, year: movie[1], season: "", episode: "", se: "" } : null;
+}
+
 function readMediaContext(strings) {
   const hideExt = Boolean(getPref("hideFilenameExtension", true));
   const cleanEnabled = Boolean(getPref("cleanTitleEnabled", true));
   const rawPath = mpv.getString("path") || "";
-  const rawFilename = mpv.getString("filename") || "";
-  const noExtFilename = mpv.getString("filename/no-ext") || rawFilename;
+  const rawFilename = hideToken(mpv.getString("filename") || "");
+  const noExtFilename = hideToken(mpv.getString("filename/no-ext") || rawFilename);
   const filename = hideExt ? noExtFilename : rawFilename;
   const metaTitle = mpv.getString("metadata/by-key/title") || "";
   let artist =
@@ -630,7 +647,8 @@ function readMediaContext(strings) {
     "";
   const album = mpv.getString("metadata/by-key/album") || "";
 
-  let title = metaTitle || mpv.getString("media-title") || "";
+  const forcedTitle = mpv.getString("force-media-title") || "";
+  let title = hideToken(forcedTitle || metaTitle || mpv.getString("media-title") || "");
   if (!title || title === rawFilename) {
     title = filename;
   }
@@ -653,7 +671,7 @@ function readMediaContext(strings) {
   const isAudioOnly = inMusicMode || (hasMedia && !vcodec && Boolean(acodec));
 
   const parsed = parseMediaName(title || filename, isAudioOnly);
-  let cleanTitle = cleanEnabled && !metaTitle ? parsed.cleanTitle || title : title;
+  let cleanTitle = cleanEnabled && !(isAudioOnly && metaTitle) ? parsed.cleanTitle || title : title;
   if (isAudioOnly && !metaTitle && cleanEnabled) {
     const parts = cleanTitle.split(/\s+-\s+/);
     if (!artist && parts.length === 2 && parts[0].trim() && parts[1].trim()) {
@@ -765,6 +783,7 @@ function readMediaContext(strings) {
       season: parsed.season,
       episode: parsed.episode,
       se: parsed.se,
+      ...parseForcedTitle(forcedTitle),
     },
   };
 }
@@ -1012,6 +1031,22 @@ function writeWindowState(payload) {
   }
 }
 
+// What the helper shows while the Jellyfin plugin's browser is open and nothing is playing.
+function writeBrowseState() {
+  try {
+    file.write(BROWSE_STATE_KEY, JSON.stringify({
+      clientId: DISCORD_CLIENT_ID,
+      active: browsingEnabled && !getPref("privacyMode", false) && file.exists(JELLYFIN_PLUGIN),
+      type: 3,
+      details: getStrings().browsing,
+      largeImageKey: LARGE_IMAGE_KEY,
+      largeImageText: "IINA",
+    }));
+  } catch (err) {
+    console.error("Failed to write browse state: " + err);
+  }
+}
+
 function ensureHelperSpawned() {
   const cmd =
     'echo "[spawn] BIN=$1 TMP=$2" > /tmp/iina-discord.log; ' +
@@ -1024,6 +1059,7 @@ function ensureHelperSpawned() {
 function updatePresence() {
   const payload = buildPayload();
   writeWindowState(payload);
+  writeBrowseState();
   syncSidebar();
 }
 
@@ -1047,6 +1083,7 @@ function start() {
     return;
   }
   running = true;
+  browsingEnabled = true;
   const strings = getStrings();
   core.osd(strings.osdStarted);
   updatePresence();
@@ -1062,6 +1099,8 @@ function start() {
 function stop() {
   if (!running) return;
   running = false;
+  browsingEnabled = false;
+  writeBrowseState();
   stopHeartbeat();
   writeWindowState({
     clientId: DISCORD_CLIENT_ID,
@@ -1105,6 +1144,8 @@ function setupMenus() {
 }
 
 detectAppLanguage().then(() => {
+  writeBrowseState();
+  if (browsingEnabled && file.exists(JELLYFIN_PLUGIN)) ensureHelperSpawned();
   syncSidebar();
 });
 

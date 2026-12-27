@@ -2,7 +2,7 @@
   <img src="assets/icon.png" width="112" height="112" alt="IINA Discord Rich Presence" />
   <h1>IINA Discord Rich Presence</h1>
   <p>Show what you are watching or listening to in <a href="https://iina.io/">IINA</a> on your Discord profile, completely offline over local IPC.</p>
-  <p><img src="assets/badges.svg" alt="v1.0.0, IINA 1.4+, macOS arm64 and x86_64, Offline IPC" /></p>
+  <p><img src="assets/badges.svg" alt="v1.0.1, IINA 1.4+, macOS arm64 and x86_64, Offline IPC" /></p>
 </div>
 
 <br />
@@ -25,6 +25,7 @@ Requires **IINA 1.4+** and the **Discord desktop app** on macOS (Apple Silicon o
 - Switches automatically between Watching and Listening for video, audio, and IINA Music Mode.
 - Follows IINA's language across 10 locales (English, Romanian, German, French, Spanish, Italian, Portuguese, Japanese, Chinese, Korean), with English fallback.
 - Handles multiple open IINA windows through a single helper process that exits when IINA quits.
+- Shows **Browsing Jellyfin** while the browser window of the [Jellyfin plugin](https://github.com/mhajder/iina-jellyfin) is open and nothing is playing.
 - Privacy Mode, folder/keyword blacklist, and optional auto-hide timer while paused.
 - Live preview card inside both the IINA sidebar and plugin settings.
 
@@ -92,6 +93,7 @@ All controls are also available in the macOS menu bar under **Plugins > Discord 
 This plugin does not request `network-request` and makes no external connections.
 
 - `file-system`: writes temporary playback state for the bundled local Discord IPC helper and reads `locales.js`.
+- The helper checks the position and size of IINA's own windows to notice the Jellyfin browser. It cannot read their titles or contents, and needs no Screen Recording permission.
 - `show-osd`: shows brief on-screen notifications when toggling presence, Privacy Mode, or presets.
 
 ## Troubleshooting
@@ -117,12 +119,13 @@ Pack a distributable `.iinaplgz` archive:
 <details>
 <summary>Rebuilding the universal Go helper binary</summary>
 
-The bundled `discord` executable is built from `helper/main.go` using only the Go standard library:
+The bundled `discord` executable is built from `helper/` using only the Go standard library and macOS CoreGraphics (needs the Xcode command line tools):
 
 ```bash
 cd helper
-CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o /tmp/discord-arm64 .
-CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o /tmp/discord-amd64 .
+export CGO_ENABLED=1 GOOS=darwin MACOSX_DEPLOYMENT_TARGET=13.0
+GOARCH=arm64 CC="clang -arch arm64" go build -trimpath -ldflags="-s -w" -o /tmp/discord-arm64 .
+GOARCH=amd64 CC="clang -arch x86_64" go build -trimpath -ldflags="-s -w" -o /tmp/discord-amd64 .
 lipo -create -output ../discord /tmp/discord-arm64 /tmp/discord-amd64
 rm -f /tmp/discord-arm64 /tmp/discord-amd64
 ```

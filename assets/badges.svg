@@ -14,14 +14,14 @@
     </style>
   </defs>
 
-  <!-- Pill 1: v1.0.0 (Tag icon) -->
+  <!-- Pill 1: v1.0.1 (Tag icon) -->
   <g transform="translate(0, 1)">
     <rect x="0.5" y="0.5" width="74" height="25" rx="12.5" fill="#161b22" stroke="#30363d" stroke-width="1"/>
     <g transform="translate(10, 7.5)" fill="none" stroke="#818cf8" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
       <path d="M1 5.6V1.8A.8.8 0 0 1 1.8 1h3.8l4.9 4.9a1 1 0 0 1 0 1.4L7.3 10.5a1 1 0 0 1-1.4 0L1 5.6Z"/>
       <circle cx="3.8" cy="3.8" r="0.8" fill="#818cf8" stroke="none"/>
     </g>
-    <text x="27" y="17" class="t">v1.0.0</text>
+    <text x="27" y="17" class="t">v1.0.1</text>
   </g>
 
   <!-- Pill 2: IINA 1.4+ (Micro IINA mark: pill + play triangle) -->

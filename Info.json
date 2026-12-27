@@ -1,8 +1,8 @@
 {
   "name": "Discord Rich Presence",
   "identifier": "io.github.someconfusednoises.discord-rpc",
-  "version": "1.0.0",
-  "ghVersion": 1,
+  "version": "1.0.1",
+  "ghVersion": 2,
   "ghRepo": "someconfusednoises/iina-discord-rpc",
   "description": "Discord Rich Presence for IINA with smart title cleaning, presets, privacy mode, and multi-language support.",
   "author": {

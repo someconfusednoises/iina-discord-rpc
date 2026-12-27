@@ -287,6 +287,7 @@ func main() {
 	var lastReconnect time.Time
 	lastStatus := ""
 	inactiveSince := time.Time{}
+	browser := browserWatch{known: map[int]bool{}}
 
 	emitStatus := func(status string) {
 		if status != lastStatus {
@@ -297,6 +298,10 @@ func main() {
 
 	syncOnce := func() bool {
 		st, ok := pickWinner(tmpDir)
+		browse := readBrowseState(tmpDir)
+		if !ok && browse.Active && browser.isOpen() {
+			st, ok = browse, true
+		}
 		if !ok {
 			if client.conn != nil && len(lastSent) > 0 {
 				_ = client.setActivity(State{Active: false})
@@ -306,7 +311,7 @@ func main() {
 			if inactiveSince.IsZero() {
 				inactiveSince = time.Now()
 			}
-			return time.Since(inactiveSince) < 5*time.Second
+			return browse.Active || time.Since(inactiveSince) < 5*time.Second
 		}
 		inactiveSince = time.Time{}
 		if st.ClientID == "" {

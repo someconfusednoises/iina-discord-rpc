@@ -1,5 +1,6 @@
 window.IINA_DISCORD_LOCALES = {
   "en": {
+    "browsing": "Browsing Jellyfin",
     "name": "English",
     "playing": "Playing",
     "paused": "Paused",
@@ -79,6 +80,7 @@ window.IINA_DISCORD_LOCALES = {
     }
   },
   "ro": {
+    "browsing": "Răsfoiește Jellyfin",
     "name": "Română",
     "playing": "Redare",
     "paused": "Pauză",
@@ -158,6 +160,7 @@ window.IINA_DISCORD_LOCALES = {
     }
   },
   "de": {
+    "browsing": "Stöbert in Jellyfin",
     "name": "Deutsch",
     "playing": "Wiedergabe",
     "paused": "Pausiert",
@@ -180,6 +183,7 @@ window.IINA_DISCORD_LOCALES = {
     "menuToggle": "Discord Rich Presence umschalten"
   },
   "fr": {
+    "browsing": "Parcourt Jellyfin",
     "name": "Français",
     "playing": "Lecture",
     "paused": "En pause",
@@ -202,6 +206,7 @@ window.IINA_DISCORD_LOCALES = {
     "menuToggle": "Activer/Désactiver Discord Rich Presence"
   },
   "es": {
+    "browsing": "Explorando Jellyfin",
     "name": "Español",
     "playing": "Reproduciendo",
     "paused": "En pausa",
@@ -224,6 +229,7 @@ window.IINA_DISCORD_LOCALES = {
     "menuToggle": "Alternar Discord Rich Presence"
   },
   "it": {
+    "browsing": "Sfoglia Jellyfin",
     "name": "Italiano",
     "playing": "In riproduzione",
     "paused": "In pausa",
@@ -246,6 +252,7 @@ window.IINA_DISCORD_LOCALES = {
     "menuToggle": "Attiva/Disattiva Discord Rich Presence"
   },
   "pt": {
+    "browsing": "Navegando no Jellyfin",
     "name": "Português",
     "playing": "Reproduzindo",
     "paused": "Pausado",
@@ -268,6 +275,7 @@ window.IINA_DISCORD_LOCALES = {
     "menuToggle": "Alternar Discord Rich Presence"
   },
   "ja": {
+    "browsing": "Jellyfinを閲覧中",
     "name": "日本語",
     "playing": "再生中",
     "paused": "一時停止",
@@ -290,6 +298,7 @@ window.IINA_DISCORD_LOCALES = {
     "menuToggle": "Discord Rich Presence を切り替え"
   },
   "zh-Hans": {
+    "browsing": "正在浏览 Jellyfin",
     "name": "简体中文",
     "playing": "正在播放",
     "paused": "已暂停",
@@ -312,6 +321,7 @@ window.IINA_DISCORD_LOCALES = {
     "menuToggle": "切换 Discord Rich Presence"
   },
   "ko": {
+    "browsing": "Jellyfin 둘러보는 중",
     "name": "한국어",
     "playing": "재생 중",
     "paused": "일시 정지",
